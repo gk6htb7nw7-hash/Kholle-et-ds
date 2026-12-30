@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Mes Colles" />
+  <title>Mes Colles &amp; DS • EC1A (A1)</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --ok: #15803d;
+      --warn: #b45309;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 88px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    h1 { font-size: 18px; margin: 0; font-weight: 700; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .avg-pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .progress-wrap {
+      margin-top: 10px;
+      background: var(--line);
+      height: 6px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+    main { padding: 14px 16px; max-width: 780px; margin: 0 auto; }
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .check-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .check-btn.checked { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .meta { flex: 1; min-width: 0; }
+    .title-row { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+    .subject { font-weight: 700; font-size: 15px; }
+    .date { font-size: 12px; color: var(--muted); }
+    .detail { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+    .btn-sm {
+      border: 1px solid var(--line);
+      background: #f9fafb;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .grade-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: #ecfdf5;
+      color: var(--ok);
+    }
+    .banner {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: var(--warn);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    }
+    nav button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    nav button.active { color: var(--accent); background: var(--accent-soft); }
+    dialog {
+      border: 0;
+      border-radius: 20px;
+      padding: 18px;
+      width: min(92vw, 420px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    }
+    dialog label { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; }
+    dialog input {
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      font-size: 15px;
+    }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-row">
+      <div>
+        <h1>Mes Colles &amp; DS • EC1A</h1>
+        <div class="sub">Groupe A1 • ESH &amp; Espagnol • 2026–2027</div>
+      </div>
+      <div class="avg-pill" id="headerAvg">Moy. —/20</div>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+  </header>
+
+  <main id="app"></main>
+
+  <nav>
+    <button data-tab="colles" class="active">Colles</button>
+    <button data-tab="ds">DS</button>
+    <button data-tab="moyennes">Moyennes</button>
+    <button data-tab="export">iOS &amp; Export</button>
+  </nav>
+
+  <dialog id="noteDialog">
+    <form method="dialog" id="noteForm">
+      <h3 id="dialogTitle" style="margin:0 0 4px;">Saisir une note</h3>
+      <div id="dialogSub" class="sub"></div>
+      <label>Note sur 20
+        <input type="number" id="gradeInput" min="0" max="20" step="0.25" placeholder="ex. 14.5" />
+      </label>
+      <label>Sujet / commentaire
+        <input type="text" id="topicInput" placeholder="ex. Chapitre 4, thème..." />
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="btn-sm" id="clearNoteBtn">Effacer</button>
+        <button type="button" class="btn-sm" id="cancelNoteBtn">Annuler</button>
+        <button type="submit" class="chip active">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY = "ec1a_a1_tracker_v1";
+    const TODAY = "2026-12-30";
+
+    // Cycles hebdomadaires A1 (ESH + Espagnol) dérivés des colloscopes fournis
+    const CYCLE_TEMPLATES = {
+      SP1: [
+        { subject: "Maths", day: "mercredi", start: "14:00", end: "15:00", prof: "M. Laadnani", room: "B201" },
+        { subject: "Anglais", day: "jeudi", start: "16:00", end: "17:20", prof: "Mme Gray-Jugie", room: "B210" }
+      ],
+      SI1: [
+        { subject: "ESH", day: "mercredi", start: "16:00", end: "17:20", prof: "M. Azan", room: "H105" },
+        { subject: "Espagnol", day: "jeudi", start: "17:00", end: "18:20", prof: "Mme Brion", room: "B212" }
+      ],
+      SP2: [
+        { subject: "Maths", day: "mercredi", start: "19:00", end: "20:00", prof: "M. Marzi", room: "H104" },
+        { subject: "Philo", day: "mercredi", start: "15:00", end: "16:00", prof: "M. Sarry", room: "B109" }
+      ],
+      SI2: [
+        { subject: "ESH", day: "jeudi", start: "17:00", end: "18:20", prof: "M. Azan", room: "H104" },
+        { subject: "Français", day: "jeudi", start: "12:00", end: "13:00", prof: "M. Lacoste", room: "B108" }
+      ]
+    };
+
+    const WEEKS = [
+      ["2026-09-14","SP1"],["2026-09-21","SI1"],["2026-09-28","SP2"],["2026-10-05","SI2"],
+      ["2026-10-12","SP1"],["2026-11-02","SI1"],["2026-11-09","SP2"],["2026-11-16","SI2"],
+      ["2026-11-23","SP1"],["2026-11-30","SI1"],["2026-12-07","SP2"],["2026-12-14","SI2"],
+      ["2027-01-04","SP1"],["2027-01-11","SI1"],["2027-01-25","SP2"],["2027-02-01","SI2"],
+      ["2027-02-08","SP1"],["2027-03-01","SI1"],["2027-03-08","SP2"],["2027-03-15","SI2"],
+      ["2027-03-22","SP1"],["2027-03-29","SI1"],["2027-04-05","SP2"],["2027-04-26","SI2"],
+      ["2027-05-03","SP1"],["2027-05-17","SI1"],["2027-05-24","SP2"],["2027-05-31","SI2"],
+      ["2027-06-14","SP1"],["2027-06-21","SI1"]
+    ];
+
+    function addDays(iso, n) {
+      const d = new Date(iso + "T12:00:00");
+      d.setDate(d.getDate() + n);
+      return d.toISOString().slice(0, 10);
+    }
+
+    const COLLES = WEEKS.flatMap(([monday, cycleKey], wi) =>
+      CYCLE_TEMPLATES[cycleKey].map((t, ti) => {
+        const date = addDays(monday, t.day === "mercredi" ? 2 : 3);
+        return {
+          id: `colle-${wi}-${ti}`,
+          week: wi + 1,
+          date,
+          ...t
+        };
+      })
+    );
+
+    const DS_EVENTS = [
+      { id: "ds-1", date: "2026-09-04", label: "Intégration ECG 1&2 (14h à l'îlot Tison)", type: "event" },
+      { id: "ds-2", date: "2026-09-11", label: "DS LV2 (Espagnol)", subject: "Espagnol", type: "ds" },
+      { id: "ds-3", date: "2026-09-18", label: "DS Français", subject: "Français", type: "ds" },
+      { id: "ds-4", date: "2026-09-25", label: "DS Maths", subject: "Maths", type: "ds" },
+      { id: "ds-5", date: "2026-10-02", label: "DS LV1 (Anglais)", subject: "Anglais", type: "ds" },
+      { id: "ds-6", date: "2026-10-09", label: "DS Philo", subject: "Philo", type: "ds" },
+      { id: "ds-7", date: "2026-10-16", label: "DS ESH / HGG", subject: "ESH", type: "ds" },
+      { id: "ds-8", date: "2026-10-23", label: "Vacances de la Toussaint", type: "vac" },
+      { id: "ds-9", date: "2026-11-03", label: "Conseils de mi-semestre", type: "event" },
+      { id: "ds-10", date: "2026-11-06", label: "DS LV2 (Espagnol)", subject: "Espagnol", type: "ds" },
+      { id: "ds-11", date: "2026-11-13", label: "DS Français", subject: "Français", type: "ds" },
+      { id: "ds-12", date: "2026-11-20", label: "DS LV1 + Forum Aliénor", subject: "Anglais", type: "ds" },
+      { id: "ds-13", date: "2026-11-27", label: "DS Maths", subject: "Maths", type: "ds" },
+      { id: "ds-14", date: "2026-12-04", label: "DS Philo", subject: "Philo", type: "ds" },
+      { id: "ds-15", date: "2026-12-11", label: "DS ESH / HGG", subject: "ESH", type: "ds" },
+      { id: "ds-16", date: "2026-12-18", label: "DS LV2 (Espagnol)", subject: "Espagnol", type: "ds" },
+      { id: "ds-17", date: "2026-12-21", label: "Vacances de Noël", type: "vac" },
+      { id: "ds-18", date: "2027-01-08", label: "DS Français", subject: "Français", type: "ds" },
+      { id: "ds-19", date: "2027-01-15", label: "Libéré, révisions", type: "event" },
+      { id: "ds-20", date: "2027-01-20", label: "1er Concours Blanc (20–22/01)", subject: "Concours Blanc", type: "ds" },
+      { id: "ds-21", date: "2027-01-26", label: "Conseils de classe du 1er semestre", type: "event" },
+      { id: "ds-22", date: "2027-01-29", label: "DS Maths", subject: "Maths", type: "ds" },
+      { id: "ds-23", date: "2027-02-05", label: "DS LV1 (Anglais)", subject: "Anglais", type: "ds" },
+      { id: "ds-24", date: "2027-02-12", label: "DS ESH / HGG", subject: "ESH", type: "ds" },
+      { id: "ds-25", date: "2027-02-19", label: "Vacances de février", type: "vac" },
+      { id: "ds-26", date: "2027-03-05", label: "DS LV2 (Espagnol)", subject: "Espagnol", type: "ds" },
+      { id: "ds-27", date: "2027-03-12", label: "DS Français", subject: "Français", type: "ds" },
+      { id: "ds-28", date: "2027-03-19", label: "DS Philo", subject: "Philo", type: "ds" },
+      { id: "ds-29", date: "2027-03-26", label: "DS Maths", subject: "Maths", type: "ds" },
+      { id: "ds-30", date: "2027-04-02", label: "DS LV1 (Anglais)", subject: "Anglais", type: "ds" },
+      { id: "ds-31", date: "2027-04-09", label: "DS ESH / HGG", subject: "ESH", type: "ds" },
+      { id: "ds-32", date: "2027-04-16", label: "Vacances d'avril", type: "vac" },
+      { id: "ds-33", date: "2027-04-30", label: "DS LV2 (Espagnol)", subject: "Espagnol", type: "ds" },
+      { id: "ds-34", date: "2027-05-10", label: "Voyage scolaire (10–14/05)", type: "event" },
+      { id: "ds-35", date: "2027-05-21", label: "DS ESH / HGG", subject: "ESH", type: "ds" },
+      { id: "ds-36", date: "2027-05-28", label: "DS Maths", subject: "Maths", type: "ds" },
+      { id: "ds-37", date: "2027-06-04", label: "Libéré, révisions", type: "event" },
+      { id: "ds-38", date: "2027-06-09", label: "2nd Concours Blanc (9–11/06)", subject: "Concours Blanc", type: "ds" },
+      { id: "ds-39", date: "2027-06-18", label: "Entretiens", type: "event" },
+      { id: "ds-40", date: "2027-06-23", label: "Fin des cours l'après-midi", type: "event" },
+      { id: "ds-41", date: "2027-06-25", label: "Conseils de classe du 2nd semestre", type: "event" },
+      { id: "ds-42", date: "2027-06-28", label: "Stages (28/06 au 02/07)", type: "event" }
+    ];
+
+    const state = loadState();
+    let currentTab = "colles";
+    let colleScope = "upcoming"; // upcoming | past | all
+    let subjectFilter = "Toutes";
+    let editingTarget = null;
+
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        return { checked: raw.checked || {}, notes: raw.notes || {} };
+      } catch {
+        return { checked: {}, notes: {} };
+      }
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function avg(nums) {
+      if (!nums.length) return null;
+      return nums.reduce((a, b) => a + b, 0) / nums.length;
+    }
+
+    function computeStats() {
+      const colleGrades = COLLES.map(c => state.notes[c.id]?.grade).filter(n => typeof n === "number");
+      const dsGrades = DS_EVENTS.map(d => state.notes[d.id]?.grade).filter(n => typeof n === "number");
+      const allGrades = [...colleGrades, ...dsGrades];
+      const checkedCount = Object.values(state.checked).filter(Boolean).length;
+      return {
+        colleAvg: avg(colleGrades),
+        dsAvg: avg(dsGrades),
+        globalAvg: avg(allGrades),
+        checkedCount,
+        totalColles: COLLES.length
+      };
+    }
+
+    function renderHeader() {
+      const s = computeStats();
+      document.getElementById("headerAvg").textContent =
+        s.globalAvg !== null ? `Moy. ${s.globalAvg.toFixed(2)}/20` : "Moy. —/20";
+      document.getElementById("progressBar").style.width =
+        `${Math.round((s.checkedCount / s.totalColles) * 100)}%`;
+    }
+
+    function render() {
+      renderHeader();
+      const app = document.getElementById("app");
+      if (currentTab === "colles") renderColles(app);
+      else if (currentTab === "ds") renderDS(app);
+      else if (currentTab === "moyennes") renderMoyennes(app);
+      else renderExport(app);
+    }
+
+    function renderColles(app) {
+      const subjects = ["Toutes", "Maths", "ESH", "Espagnol", "Anglais", "Philo", "Français"];
+      const filtered = COLLES.filter(c => {
+        if (colleScope === "upcoming" && c.date < TODAY) return false;
+        if (colleScope === "past" && c.date >= TODAY) return false;
+        if (subjectFilter !== "Toutes" && c.subject !== subjectFilter) return false;
+        return true;
+      });
+
+      app.innerHTML = `
+        <div class="filters">
+          ${["upcoming:À venir", "past:Passées", "all:Toute l'année"].map(pair => {
+            const [k, label] = pair.split(":");
+            return `<button class="chip ${colleScope === k ? "active" : ""}" onclick="setScope('${k}')">${label}</button>`;
+          }).join("")}
+        </div>
+        <div class="filters">
+          ${subjects.map(s => `<button class="chip ${subjectFilter === s ? "active" : ""}" onclick="setSubject('${s}')">${s}</button>`).join("")}
+        </div>
+        ${filtered.map(c => {
+          const isChecked = !!state.checked[c.id];
+          const note = state.notes[c.id] || {};
+          return `
+            <div class="card">
+              <button class="check-btn ${isChecked ? "checked" : ""}" onclick="toggleCheck('${c.id}')">${isChecked ? "✓" : ""}</button>
+              <div class="meta">
+                <div class="title-row">
+                  <span class="subject">${c.subject}</span>
+                  <span class="date">S${c.week} • ${c.date} • ${c.start}–${c.end}</span>
+                </div>
+                <div class="detail">${c.prof} • Salle ${c.room}</div>
+                ${note.topic ? `<div class="detail">Sujet : ${note.topic}</div>` : ""}
+                <div class="actions">
+                  <button class="btn-sm" onclick="openNote('${c.id}', '${c.subject} (${c.date})')">${typeof note.grade === "number" ? "Modifier note" : "+ Note /20"}</button>
+                  ${typeof note.grade === "number" ? `<span class="grade-badge">${note.grade}/20</span>` : ""}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("") || `<div class="card"><div class="detail">Aucune colle sur ce filtre.</div></div>`}
+      `;
+    }
+
+    function renderDS(app) {
+      const s = computeStats();
+      app.innerHTML = `
+        <div class="grid-stats">
+          <div class="stat-card">
+            <div class="stat-label">Moyenne DS</div>
+            <div class="stat-val">${s.dsAvg !== null ? s.dsAvg.toFixed(2) + "/20" : "—"}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Notes DS saisies</div>
+            <div class="stat-val">${DS_EVENTS.filter(d => typeof state.notes[d.id]?.grade === "number").length}</div>
+          </div>
+        </div>
+        ${DS_EVENTS.map(d => {
+          if (d.type === "vac") return `<div class="banner">${d.date} — ${d.label}</div>`;
+          const note = state.notes[d.id] || {};
+          const isPast = d.date <= TODAY;
+          return `
+            <div class="card">
+              <div class="meta">
+                <div class="title-row">
+                  <span class="subject">${d.label}</span>
+                  <span class="date">${d.date}</span>
+                </div>
+                ${note.topic ? `<div class="detail">Commentaire : ${note.topic}</div>` : ""}
+                <div class="actions">
+                  ${d.type === "ds" ? `<button class="btn-sm" onclick="openNote('${d.id}', '${d.label} (${d.date})')">${typeof note.grade === "number" ? "Modifier note" : isPast ? "+ Note /20" : "Note /20"}</button>` : ""}
+                  ${typeof note.grade === "number" ? `<span class="grade-badge">${note.grade}/20</span>` : ""}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      `;
+    }
+
+    function renderMoyennes(app) {
+      const s = computeStats();
+      const subjects = ["Maths", "ESH", "Espagnol", "Anglais", "Philo", "Français"];
+      app.innerHTML = `
+        <div class="grid-stats">
+          <div class="stat-card"><div class="stat-label">Moyenne globale</div><div class="stat-val">${s.globalAvg !== null ? s.globalAvg.toFixed(2) + "/20" : "—"}</div></div>
+          <div class="stat-card"><div class="stat-label">Moyenne Colles</div><div class="stat-val">${s.colleAvg !== null ? s.colleAvg.toFixed(2) + "/20" : "—"}</div></div>
+          <div class="stat-card"><div class="stat-label">Moyenne DS</div><div class="stat-val">${s.dsAvg !== null ? s.dsAvg.toFixed(2) + "/20" : "—"}</div></div>
+        </div>
+        ${subjects.map(sub => {
+          const grades = [
+            ...COLLES.filter(c => c.subject === sub).map(c => state.notes[c.id]?.grade),
+            ...DS_EVENTS.filter(d => d.subject === sub).map(d => state.notes[d.id]?.grade)
+          ].filter(n => typeof n === "number");
+          const m = avg(grades);
+          return `<div class="card"><div class="meta"><div class="title-row"><span class="subject">${sub}</span><span class="grade-badge">${m !== null ? m.toFixed(2) + "/20" : "Aucune note"}</span></div></div></div>`;
+        }).join("")}
+      `;
+    }
+
+    function renderExport(app) {
+      app.innerHTML = `
+        <div class="card"><div class="meta">
+          <div class="subject">Installer sur iPhone (Safari)</div>
+          <div class="detail">Héberge ce fichier sur un lien HTTPS (ex. GitHub Pages), ouvre-le dans Safari, puis Partager → Sur l'écran d'accueil.</div>
+          <div class="actions">
+            <button class="btn-sm" onclick="exportICS()">Exporter colles à venir (.ics)</button>
+            <button class="btn-sm" onclick="exportJSON()">Sauvegarder mes notes (.json)</button>
+          </div>
+        </div></div>
+      `;
+    }
+
+    window.setScope = k => { colleScope = k; render(); };
+    window.setSubject = s => { subjectFilter = s; render(); };
+    window.toggleCheck = id => { state.checked[id] = !state.checked[id]; saveState(); render(); };
+
+    window.openNote = (id, title) => {
+      editingTarget = id;
+      const note = state.notes[id] || {};
+      document.getElementById("dialogTitle").textContent = title;
+      document.getElementById("gradeInput").value = typeof note.grade === "number" ? note.grade : "";
+      document.getElementById("topicInput").value = note.topic || "";
+      document.getElementById("noteDialog").showModal();
+    };
+
+    document.getElementById("cancelNoteBtn").onclick = () => document.getElementById("noteDialog").close();
+    document.getElementById("clearNoteBtn").onclick = () => {
+      if (editingTarget) delete state.notes[editingTarget];
+      saveState();
+      document.getElementById("noteDialog").close();
+      render();
+    };
+    document.getElementById("noteForm").onsubmit = e => {
+      e.preventDefault();
+      const g = parseFloat(document.getElementById("gradeInput").value);
+      const topic = document.getElementById("topicInput").value.trim();
+      state.notes[editingTarget] = {
+        grade: Number.isFinite(g) ? Math.min(20, Math.max(0, g)) : undefined,
+        topic
+      };
+      if (typeof state.notes[editingTarget].grade === "number") {
+        state.checked[editingTarget] = true;
+      }
+      saveState();
+      document.getElementById("noteDialog").close();
+      render();
+    };
+
+    window.exportICS = () => {
+      const upcoming = COLLES.filter(c => c.date >= TODAY);
+      const lines = [
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Mes Colles EC1A//FR"
+      ];
+      for (const c of upcoming) {
+        const dtStart = `${c.date.replace(/-/g, "")}T${c.start.replace(":", "")}00`;
+        const dtEnd = `${c.date.replace(/-/g, "")}T${c.end.replace(":", "")}00`;
+        lines.push(
+          "BEGIN:VEVENT",
+          `UID:${c.id}@ec1a`,
+          `DTSTART:${dtStart}`,
+          `DTEND:${dtEnd}`,
+          `SUMMARY:Colle ${c.subject} (${c.prof})`,
+          `LOCATION:Salle ${c.room}`,
+          "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Colle demain", "TRIGGER:-P1D", "END:VALARM",
+          "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Colle dans 1h", "TRIGGER:-PT1H", "END:VALARM",
+          "END:VEVENT"
+        );
+      }
+      lines.push("END:VCALENDAR");
+      downloadFile("colles_a1_a_venir.ics", lines.join("\r\n"), "text/calendar");
+    };
+
+    window.exportJSON = () => {
+      downloadFile("mes_colles_ds_backup.json", JSON.stringify(state, null, 2), "application/json");
+    };
+
+    function downloadFile(name, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.querySelectorAll("nav button").forEach(btn => {
+      btn.onclick = () => {
+        currentTab = btn.dataset.tab;
+        document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b === btn));
+        render();
+      };
+    });
+
+    render();
+  </script>
+</body>
+</html>
