@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Mes Colles & DS • EC1A (Groupe A1)</title>
+
+  <!-- Configuration PWA iOS (Écran d'accueil iPhone) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Colles & DS" />
+  <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+
+  <!-- Icône Apple Touch Icon SVG -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23007AFF'/%3E%3Cstop offset='100%25' stop-color='%235856D6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ctext x='90' y='74' font-family='-apple-system,BlinkMacSystemFont,sans-serif' font-size='28' font-weight='800' fill='white' text-anchor='middle'%3EEC1A%3C/text%3E%3Ctext x='90' y='128' font-family='-apple-system,BlinkMacSystemFont,sans-serif' font-size='40' font-weight='900' fill='%23FFD60A' text-anchor='middle'%3EA1%3C/text%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'media',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            ios: {
+              bg: '#F2F2F7',
+              darkBg: '#000000',
+              card: '#FFFFFF',
+              darkCard: '#1C1C1E',
+              elevated: '#2C2C2E',
+              blue: '#007AFF',
+              indigo: '#5856D6',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Police Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    body {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      overscroll-behavior-y: none;
+      padding-top: var(--sat);
+      padding-bottom: calc(92px + var(--sab));
+    }
+
+    .ios-blur {
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .tap-scale {
+      transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s ease;
+    }
+    .tap-scale:active {
+      transform: scale(0.965);
+    }
+
+    @keyframes checkPop {
+      0% { transform: scale(0.8); }
+      50% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    .check-pop {
+      animation: checkPop 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+  </style>
+</head>
+
+<body class="bg-ios-bg dark:bg-ios-darkBg text-gray-900 dark:text-gray-100 font-sans antialiased selection:bg-blue-500/20">
+
+  <!-- ==================== HEADER STICKY STYLE iOS ==================== -->
+  <header class="sticky top-0 z-30 ios-blur bg-ios-bg/85 dark:bg-ios-darkBg/85 border-b border-black/5 dark:border-white/10">
+    <div class="max-w-[430px] mx-auto px-4 pt-3 pb-2.5 space-y-2.5">
+      <!-- Ligne titre + badge moyenne générale -->
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide uppercase bg-blue-600/15 text-blue-600 dark:text-blue-400">
+              EC1A • Groupe A1
+            </span>
+            <span class="text-[11px] font-semibold text-gray-500 dark:text-gray-400">
+              ESH • Espagnol
+            </span>
+          </div>
+          <h1 id="headerTitle" class="text-2xl font-black tracking-tight mt-0.5">Mes Colles</h1>
+        </div>
+
+        <!-- Indicateur Moyenne Générale cliquable vers l'onglet Moyennes -->
+        <button onclick="switchTab('grades')" id="headerAvgBadge" class="tap-scale flex items-center gap-2 px-3 py-2 rounded-2xl bg-white dark:bg-ios-darkCard border border-black/5 dark:border-white/10 shadow-2xs">
+          <div class="text-right">
+            <span class="block text-[9px] font-extrabold uppercase tracking-wider text-gray-400">Moyenne</span>
+            <span id="headerAvgValue" class="text-sm font-black text-gray-800 dark:text-white">-- / 20</span>
+          </div>
+          <span id="headerAvgDot" class="w-2.5 h-2.5 rounded-full bg-gray-300"></span>
+        </button>
+      </div>
+
+      <!-- Sous-filtres Colles -->
+      <div id="collesSubFilterBar" class="grid grid-cols-3 gap-1 bg-black/5 dark:bg-white/10 p-1 rounded-xl">
+        <button onclick="setColleView('upcoming')" id="cv-upcoming" class="tap-scale py-1.5 rounded-lg text-[11px] font-extrabold bg-white dark:bg-ios-elevated text-gray-900 dark:text-white shadow-2xs">
+          À venir
+        </button>
+        <button onclick="setColleView('past')" id="cv-past" class="tap-scale py-1.5 rounded-lg text-[11px] font-bold text-gray-500 dark:text-gray-400">
+          Passées
+        </button>
+        <button onclick="setColleView('all')" id="cv-all" class="tap-scale py-1.5 rounded-lg text-[11px] font-bold text-gray-500 dark:text-gray-400">
+          Toute l'année
+        </button>
+      </div>
+
+      <!-- Sous-filtres DS -->
+      <div id="dsSubFilterBar" class="hidden grid grid-cols-3 gap-1 bg-black/5 dark:bg-white/10 p-1 rounded-xl">
+        <button onclick="setDSView('all')" id="dv-all" class="tap-scale py-1.5 rounded-lg text-[11px] font-extrabold bg-white dark:bg-ios-elevated text-gray-900 dark:text-white shadow-2xs">
+          Tous
+        </button>
+        <button onclick="setDSView('past')" id="dv-past" class="tap-scale py-1.5 rounded-lg text-[11px] font-bold text-gray-500 dark:text-gray-400">
+          Passés (Notes)
+        </button>
+        <button onclick="setDSView('upcoming')" id="dv-upcoming" class="tap-scale py-1.5 rounded-lg text-[11px] font-bold text-gray-500 dark:text-gray-400">
+          À venir
+        </button>
+      </div>
+
+      <!-- Filtre rapide par matière (visible sur Colles) -->
+      <div id="globalSubjectBar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <!-- Injecté par JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== CONTENU PRINCIPAL ==================== -->
+  <main class="max-w-[430px] mx-auto px-4 pt-4 space-y-5">
+
+    <!-- ==================== ONGLET 1 : COLLES ==================== -->
+    <section id="tab-view-colles" class="space-y-4">
+      <!-- Barre de progression annuelle -->
+      <div class="bg-white dark:bg-ios-darkCard rounded-2xl p-3 shadow-2xs border border-black/5 dark:border-white/10">
+        <div class="flex items-center justify-between text-[11px] font-extrabold mb-1.5">
+          <span id="progressLabel" class="text-gray-700 dark:text-gray-200">24 / 60 validées (40%)</span>
+          <span id="gradedCountHeader" class="text-blue-600 dark:text-blue-400">0 notée</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-gray-200 dark:bg-white/10 overflow-hidden">
+          <div id="progressBar" class="h-full rounded-full bg-gradient-to-r from-blue-600 to-emerald-500 transition-all duration-300" style="width: 40%;"></div>
+        </div>
+      </div>
+
+      <!-- Carte Hero : Prochaine colle (affichée en vue "À venir") -->
+      <div id="heroNextColle"></div>
+
+      <!-- Recherche + actions rapides (affichées en vue "Toute l'année") -->
+      <div id="collesSearchBox" class="hidden bg-white dark:bg-ios-darkCard rounded-2xl p-3 shadow-2xs border border-black/5 dark:border-white/10 space-y-2.5">
+        <div class="relative">
+          <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+          <input id="searchInput" type="text" oninput="handleSearch(this.value)" placeholder="Rechercher prof, salle, semaine, sujet..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-ios-bg dark:bg-black/40 text-xs font-medium placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="flex items-center justify-between text-[11px]">
+          <span id="collesFilteredLabel" class="font-bold text-gray-500 dark:text-gray-400">60 colles</span>
+          <div class="flex gap-1.5">
+            <button onclick="checkAllPast()" class="tap-scale px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-extrabold">
+              Cocher passées
+            </button>
+            <button onclick="askResetAll()" class="tap-scale px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 font-extrabold">
+              Réinit.
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Liste des semaines -->
+      <div id="collesListContainer" class="space-y-3.5">
+        <!-- Injecté par JS -->
+      </div>
+    </section>
+
+    <!-- ==================== ONGLET 2 : DS & ÉVÉNEMENTS ==================== -->
+    <section id="tab-view-ds" class="hidden space-y-4">
+      <!-- KPI Card Compact : Moyenne des DS /20 -->
+      <div id="dsKpiCard" class="bg-white dark:bg-ios-darkCard rounded-3xl p-4 shadow-2xs border border-black/5 dark:border-white/10 flex items-center justify-between gap-3">
+        <!-- Injecté par JS -->
+      </div>
+
+      <!-- Liste chronologique des DS, Concours Blancs, Événements et Vacances -->
+      <div id="dsListContainer" class="space-y-3">
+        <!-- Injecté par JS -->
+      </div>
+    </section>
+
+    <!-- ==================== ONGLET 3 : MOYENNES ==================== -->
+    <section id="tab-view-grades" class="hidden space-y-5">
+      <!-- Synthèse Globale (Colles vs DS vs Combinée) -->
+      <div id="gradesOverviewCard"></div>
+
+      <!-- Détail par matière (Colles + DS) -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-base font-extrabold tracking-tight">Moyennes par matière</h2>
+          <span class="text-[11px] font-bold text-gray-400">Colles & DS</span>
+        </div>
+        <div id="subjectAveragesContainer" class="space-y-3">
+          <!-- Injecté par JS -->
+        </div>
+      </div>
+
+      <!-- Historique chronologique des notes -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-base font-extrabold tracking-tight">Toutes mes notes /20</h2>
+          <span id="gradedHistoryCount" class="text-xs font-extrabold text-blue-600 dark:text-blue-400"></span>
+        </div>
+        <div id="gradedHistoryContainer" class="space-y-2.5">
+          <!-- Injecté par JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ONGLET 4 : iOS & EXPORT ==================== -->
+    <section id="tab-view-ios" class="hidden space-y-5">
+      <!-- Option 1 : Calendrier Apple (.ICS) -->
+      <div class="bg-gradient-to-br from-blue-600 to-indigo-600 rounded-3xl p-5 text-white shadow-lg space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-[10px] font-extrabold uppercase tracking-wider mb-2">
+              Rappels natifs iPhone
+            </span>
+            <h2 class="text-xl font-black leading-tight">Exporter vers Calendrier Apple</h2>
+            <p class="text-xs text-blue-100 mt-1.5 leading-relaxed">
+              Ajoute tes prochaines <strong>Colles et DS</strong> dans l'app native Calendrier avec <strong>2 rappels automatiques (24h avant et 1h avant)</strong>.
+            </p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
+            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <button onclick="exportICS('upcoming')" class="tap-scale w-full py-3.5 px-4 rounded-2xl bg-white text-blue-600 font-extrabold text-xs shadow-md flex items-center justify-center gap-2">
+            <span>Exporter Colles & DS à venir (.ics)</span>
+          </button>
+          <button onclick="exportICS('all')" class="tap-scale w-full py-3 px-4 rounded-2xl bg-white/15 hover:bg-white/20 text-white font-bold text-xs flex items-center justify-center gap-2">
+            <span>Exporter toute l'année 2026–2027 (.ics)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Option 2 : Téléchargement HTML autonome & Écran d'accueil -->
+      <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-5 shadow-2xs border border-black/5 dark:border-white/10 space-y-4">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold uppercase tracking-wider mb-1.5">
+            Écran d'accueil iPhone
+          </span>
+          <h3 class="text-base font-black">Installer « Mes Colles & DS »</h3>
+        </div>
+
+        <button onclick="downloadStandaloneHTML()" class="tap-scale w-full py-3.5 px-4 rounded-2xl bg-emerald-600 text-white font-extrabold text-xs shadow-xs flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Télécharger Mes_Colles_DS_EC1A.html</span>
+        </button>
+
+        <div class="space-y-2.5 text-xs text-gray-600 dark:text-gray-300 bg-ios-bg dark:bg-black/40 p-3.5 rounded-2xl">
+          <p class="font-extrabold text-gray-900 dark:text-white">Ajouter sur l'écran d'accueil (Safari) :</p>
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-extrabold flex items-center justify-center shrink-0 text-[10px]">1</span>
+            <p>Ouvre l'application dans <strong>Safari</strong> sur ton iPhone.</p>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-extrabold flex items-center justify-center shrink-0 text-[10px]">2</span>
+            <p>Appuie sur <strong>Partager</strong> (carré avec la flèche vers le haut en bas de Safari).</p>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-extrabold flex items-center justify-center shrink-0 text-[10px]">3</span>
+            <p>Choisis <strong>« Sur l'écran d'accueil »</strong> puis <strong>« Ajouter »</strong>.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Option 3 : Sauvegarde JSON -->
+      <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-5 shadow-2xs border border-black/5 dark:border-white/10 space-y-3">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-700 dark:text-purple-300 text-[10px] font-extrabold uppercase tracking-wider mb-1.5">
+            Sauvegarde & Transfert
+          </span>
+          <h3 class="text-base font-black">Sauvegarder mes cases & notes /20</h3>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            Tes cases cochées, sujets et notes (Colles & DS) sont enregistrés automatiquement sur ce téléphone.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button onclick="exportProgressJSON()" class="tap-scale py-3 px-3 rounded-2xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-extrabold text-xs">
+            Exporter (.json)
+          </button>
+          <label class="tap-scale cursor-pointer py-3 px-3 rounded-2xl bg-ios-bg dark:bg-ios-elevated text-gray-800 dark:text-gray-100 font-extrabold text-xs flex items-center justify-center">
+            <span>Importer (.json)</span>
+            <input type="file" accept=".json,application/json" onchange="importProgressJSON(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== BARRE DE NAVIGATION BASSE (4 ONGLETS) ==================== -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 ios-blur bg-white/90 dark:bg-ios-darkCard/90 border-t border-black/10 dark:border-white/10 pb-[env(safe-area-inset-bottom)]">
+    <div class="max-w-[430px] mx-auto grid grid-cols-4 h-16">
+      <button onclick="switchTab('colles')" id="tab-colles" class="flex flex-col items-center justify-center gap-1 text-blue-600 dark:text-blue-400">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 11H8v-2h3V6h2v7z"/>
+        </svg>
+        <span class="text-[10px] font-extrabold">Colles</span>
+      </button>
+
+      <button onclick="switchTab('ds')" id="tab-ds" class="flex flex-col items-center justify-center gap-1 text-gray-400 dark:text-gray-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <span class="text-[10px] font-bold">DS</span>
+      </button>
+
+      <button onclick="switchTab('grades')" id="tab-grades" class="flex flex-col items-center justify-center gap-1 text-gray-400 dark:text-gray-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+        <span class="text-[10px] font-bold">Moyennes</span>
+      </button>
+
+      <button onclick="switchTab('ios')" id="tab-ios" class="flex flex-col items-center justify-center gap-1 text-gray-400 dark:text-gray-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+        </svg>
+        <span class="text-[10px] font-bold">iOS & Export</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== BOTTOM SHEET : SAISIE NOTE /20 & SUJET (COLLE OU DS) ==================== -->
+  <div id="detailModal" onclick="if(event.target===this) closeDetailModal()" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 ios-blur p-0 sm:p-4">
+    <div class="bg-white dark:bg-ios-darkCard w-full max-w-[430px] rounded-t-3xl sm:rounded-3xl p-5 pb-8 sm:pb-5 shadow-2xl space-y-4">
+      <div class="w-10 h-1.5 bg-gray-300 dark:bg-gray-600 rounded-full mx-auto sm:hidden"></div>
+      <div id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM SHEET : CONFIRMATION RÉINITIALISATION ==================== -->
+  <div id="resetModal" onclick="if(event.target===this) closeResetModal()" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 ios-blur p-0 sm:p-4">
+    <div class="bg-white dark:bg-ios-darkCard w-full max-w-[430px] rounded-t-3xl sm:rounded-3xl p-5 pb-8 sm:pb-5 shadow-2xl space-y-4 text-center">
+      <div class="w-10 h-1.5 bg-gray-300 dark:bg-gray-600 rounded-full mx-auto sm:hidden"></div>
+      <h3 class="text-lg font-black">Réinitialiser les cases des colles ?</h3>
+      <p class="text-xs text-gray-500 dark:text-gray-400">
+        Tes notes /20 (Colles & DS) restent conservées.
+      </p>
+      <div class="space-y-2 pt-1">
+        <button onclick="resetChecked('none')" class="tap-scale w-full py-3 rounded-2xl bg-rose-600 text-white font-extrabold text-xs">
+          Tout décocher (0 / 60)
+        </button>
+        <button onclick="resetChecked('default')" class="tap-scale w-full py-3 rounded-2xl bg-blue-600 text-white font-extrabold text-xs">
+          Cocher uniquement les passées avant aujourd'hui
+        </button>
+        <button onclick="closeResetModal()" class="tap-scale w-full py-3 rounded-2xl bg-ios-bg dark:bg-ios-elevated font-bold text-xs">
+          Annuler
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST FEEDBACK ==================== -->
+  <div id="toast" class="fixed top-20 inset-x-4 z-50 pointer-events-none flex justify-center opacity-0 transition-opacity duration-300">
+    <div id="toastText" class="bg-gray-900/95 dark:bg-white/95 text-white dark:text-gray-900 px-4 py-2.5 rounded-full text-xs font-extrabold shadow-lg text-center"></div>
+  </div>
+
+  <!-- ==================== LOGIQUE JAVASCRIPT ==================== -->
+  <script>
+    /**
+     * 1. DONNÉES : COLLOSCOPE 2026-2027 (GROUPE A1 • ESH • ESPAGNOL)
+     */
+    const SCHEDULE_WEEKS = [
+      // Cycle 1
+      { monday: '2026-09-14', cycle: 1, parity: 'SP', code: 'Semaine 1' },
+      { monday: '2026-10-12', cycle: 1, parity: 'SP', code: 'Semaine 42' },
+      { monday: '2026-11-23', cycle: 1, parity: 'SP', code: 'Semaine 48' },
+      { monday: '2027-01-04', cycle: 1, parity: 'SP', code: 'Semaine 1-2027' },
+      { monday: '2027-02-08', cycle: 1, parity: 'SP', code: 'Semaine 6-2027' },
+      { monday: '2027-03-15', cycle: 1, parity: 'SP', code: 'Semaine 11-2027' },
+      { monday: '2027-05-03', cycle: 1, parity: 'SP', code: 'Semaine 18-2027' },
+      { monday: '2027-06-14', cycle: 1, parity: 'SP', code: 'Semaine 24-2027' },
+      // Cycle 2
+      { monday: '2026-09-21', cycle: 2, parity: 'SI', code: 'Semaine 2' },
+      { monday: '2026-11-02', cycle: 2, parity: 'SI', code: 'Semaine 45' },
+      { monday: '2026-11-30', cycle: 2, parity: 'SI', code: 'Semaine 49' },
+      { monday: '2027-01-11', cycle: 2, parity: 'SI', code: 'Semaine 2-2027' },
+      { monday: '2027-03-01', cycle: 2, parity: 'SI', code: 'Semaine 9-2027' },
+      { monday: '2027-03-22', cycle: 2, parity: 'SI', code: 'Semaine 12-2027' },
+      { monday: '2027-05-17', cycle: 2, parity: 'SI', code: 'Semaine 20-2027' },
+      { monday: '2027-06-21', cycle: 2, parity: 'SI', code: 'Semaine 25-2027' },
+      // Cycle 3
+      { monday: '2026-09-28', cycle: 3, parity: 'SP', code: 'Semaine 3' },
+      { monday: '2026-11-09', cycle: 3, parity: 'SP', code: 'Semaine 46', holidayWarning: '11/11 férié (créneau à reporter)' },
+      { monday: '2026-12-07', cycle: 3, parity: 'SP', code: 'Semaine 50' },
+      { monday: '2027-01-25', cycle: 3, parity: 'SP', code: 'Semaine 4-2027' },
+      { monday: '2027-03-08', cycle: 3, parity: 'SP', code: 'Semaine 10-2027' },
+      { monday: '2027-03-29', cycle: 3, parity: 'SP', code: 'Semaine 13-2027' },
+      { monday: '2027-05-24', cycle: 3, parity: 'SP', code: 'Semaine 21-2027' },
+      // Cycle 4 (15/03/27 ignoré car déjà en Cycle 1)
+      { monday: '2026-10-05', cycle: 4, parity: 'SI', code: 'Semaine 4' },
+      { monday: '2026-11-16', cycle: 4, parity: 'SI', code: 'Semaine 47' },
+      { monday: '2026-12-14', cycle: 4, parity: 'SI', code: 'Semaine 51' },
+      { monday: '2027-02-01', cycle: 4, parity: 'SI', code: 'Semaine 5-2027' },
+      { monday: '2027-04-05', cycle: 4, parity: 'SI', code: 'Semaine 14-2027' },
+      { monday: '2027-05-31', cycle: 4, parity: 'SI', code: 'Semaine 22-2027' }
+    ].sort((a, b) => a.monday.localeCompare(b.monday));
+
+    const CYCLES_TEMPLATE = {
+      1: [
+        { dayOffset: 2, subject: 'Maths',    start: '14:00', end: '15:00', prof: 'M. Laadnani',    room: 'B201' },
+        { dayOffset: 3, subject: 'Anglais',  start: '16:00', end: '17:20', prof: 'Mme Gray-Jugie', room: 'B210' }
+      ],
+      2: [
+        { dayOffset: 2, subject: 'ESH',      start: '16:00', end: '17:20', prof: 'M. Azan',        room: 'H105' },
+        { dayOffset: 3, subject: 'Espagnol', start: '17:00', end: '18:20', prof: 'Mme Brion',      room: 'B212' }
+      ],
+      3: [
+        { dayOffset: 2, subject: 'Philo',    start: '15:00', end: '16:00', prof: 'M. Sarry',       room: 'B109' },
+        { dayOffset: 2, subject: 'Maths',    start: '19:00', end: '20:00', prof: 'M. Marzi',       room: 'H104' }
+      ],
+      4: [
+        { dayOffset: 3, subject: 'Français', start: '12:00', end: '13:00', prof: 'M. Lacoste',     room: 'B108' },
+        { dayOffset: 3, subject: 'ESH',      start: '17:00', end: '18:20', prof: 'M. Azan',        room: 'H104' }
+      ]
+    };
+
+    /**
+     * 2. DONNÉES : CALENDRIER DES DS 2026-2027 (EC1)
+     */
+    const DS_ITEMS = [
+      { id: 'ds_01', date: '2026-09-04', label: '04/09/2026', title: "Intégration ECG 1&2", subtitle: "14h à l'îlot Tison", type: 'event', status: 'past' },
+      { id: 'ds_02', date: '2026-09-11', label: '11/09/2026', title: 'DS Espagnol (LV2)', subject: 'Espagnol', type: 'ds', status: 'past' },
+      { id: 'ds_03', date: '2026-09-18', label: '18/09/2026', title: 'DS Français', subject: 'Français', type: 'ds', status: 'past' },
+      { id: 'ds_04', date: '2026-09-25', label: '25/09/2026', title: 'DS Maths', subject: 'Maths', type: 'ds', status: 'past' },
+      { id: 'ds_05', date: '2026-10-02', label: '02/10/2026', title: 'DS Anglais (LV1)', subject: 'Anglais', type: 'ds', status: 'past' },
+      { id: 'ds_06', date: '2026-10-09', label: '09/10/2026', title: 'DS Philo', subject: 'Philo', type: 'ds', status: 'past' },
+      { id: 'ds_07', date: '2026-10-16', label: '16/10/2026', title: 'DS ESH', subject: 'ESH', type: 'ds', status: 'past' },
+      { id: 'vac_toussaint', date: '2026-10-20', title: 'Vacances de la Toussaint', type: 'holiday' },
+      { id: 'ds_08', date: '2026-11-03', label: '03/11/2026', title: 'Conseils de mi-semestre', type: 'event', status: 'past' },
+      { id: 'ds_09', date: '2026-11-06', label: '06/11/2026', title: 'DS Espagnol (LV2)', subject: 'Espagnol', type: 'ds', status: 'past' },
+      { id: 'ds_10', date: '2026-11-13', label: '13/11/2026', title: 'DS Français', subject: 'Français', type: 'ds', status: 'past' },
+      { id: 'ds_11', date: '2026-11-20', label: '20/11/2026', title: 'DS Anglais (LV1)', subtitle: 'Forum Aliénor des grandes écoles', subject: 'Anglais', type: 'ds', status: 'past' },
+      { id: 'ds_12', date: '2026-11-27', label: '27/11/2026', title: 'DS Maths', subject: 'Maths', type: 'ds', status: 'past' },
+      { id: 'ds_13', date: '2026-12-04', label: '04/12/2026', title: 'DS Philo', subject: 'Philo', type: 'ds', status: 'past' },
+      { id: 'ds_14', date: '2026-12-11', label: '11/12/2026', title: 'DS ESH', subject: 'ESH', type: 'ds', status: 'past' },
+      { id: 'ds_15', date: '2026-12-18', label: '18/12/2026', title: 'DS Espagnol (LV2)', subject: 'Espagnol', type: 'ds', status: 'past' },
+      { id: 'vac_noel', date: '2026-12-22', title: 'Vacances de Noël', type: 'holiday' },
+      { id: 'ds_16', date: '2027-01-08', label: '08/01/2027', title: 'DS Français', subject: 'Français', type: 'ds', status: 'upcoming' },
+      { id: 'ds_17', date: '2027-01-15', label: '15/01/2027', title: 'Libéré, révisions', type: 'event', status: 'upcoming' },
+      { id: 'ds_18', date: '2027-01-20', endDate: '2027-01-22', label: '20/01 au 22/01/2027', title: '1er Concours Blanc', type: 'concours', status: 'upcoming' },
+      { id: 'ds_19', date: '2027-01-26', label: '26/01/2027', title: 'Conseils de classe du 1er semestre', type: 'event', status: 'upcoming' },
+      { id: 'ds_20', date: '2027-01-29', label: '29/01/2027', title: 'DS Maths', subject: 'Maths', type: 'ds', status: 'upcoming' },
+      { id: 'ds_21', date: '2027-02-05', label: '05/02/2027', title: 'DS Anglais (LV1)', subject: 'Anglais', type: 'ds', status: 'upcoming' },
+      { id: 'ds_22', date: '2027-02-12', label: '12/02/2027', title: 'DS ESH', subject: 'ESH', type: 'ds', status: 'upcoming' },
+      { id: 'vac_fev', date: '2027-02-18', title: 'Vacances de Février', type: 'holiday' },
+      { id: 'ds_23', date: '2027-03-05', label: '05/03/2027', title: 'DS Espagnol (LV2)', subject: 'Espagnol', type: 'ds', status: 'upcoming' },
+      { id: 'ds_24', date: '2027-03-12', label: '12/03/2027', title: 'DS Français', subject: 'Français', type: 'ds', status: 'upcoming' },
+      { id: 'ds_25', date: '2027-03-19', label: '19/03/2027', title: 'DS Philo', subject: 'Philo', type: 'ds', status: 'upcoming' },
+      { id: 'ds_26', date: '2027-03-26', label: '26/03/2027', title: 'DS Maths', subject: 'Maths', type: 'ds', status: 'upcoming' },
+      { id: 'ds_27', date: '2027-04-02', label: '02/04/2027', title: 'DS Anglais (LV1)', subject: 'Anglais', type: 'ds', status: 'upcoming' },
+      { id: 'ds_28', date: '2027-04-09', label: '09/04/2027', title: 'DS ESH', subject: 'ESH', type: 'ds', status: 'upcoming' },
+      { id: 'vac_avril', date: '2027-04-16', title: "Vacances d'Avril", type: 'holiday' },
+      { id: 'ds_29', date: '2027-04-30', label: '30/04/2027', title: 'DS Espagnol (LV2)', subject: 'Espagnol', type: 'ds', status: 'upcoming' },
+      { id: 'ds_30', date: '2027-05-10', endDate: '2027-05-14', label: '10/05 au 14/05/2027', title: 'Voyage scolaire', type: 'event', status: 'upcoming' },
+      { id: 'ds_31', date: '2027-05-21', label: '21/05/2027', title: 'DS ESH', subject: 'ESH', type: 'ds', status: 'upcoming' },
+      { id: 'ds_32', date: '2027-05-28', label: '28/05/2027', title: 'DS Maths', subject: 'Maths', type: 'ds', status: 'upcoming' },
+      { id: 'ds_33', date: '2027-06-04', label: '04/06/2027', title: 'Libéré, révisions', type: 'event', status: 'upcoming' },
+      { id: 'ds_34', date: '2027-06-09', endDate: '2027-06-11', label: '09/06 au 11/06/2027', title: '2nd Concours Blanc', type: 'concours', status: 'upcoming' },
+      { id: 'ds_35', date: '2027-06-18', label: '18/06/2027', title: 'Entretiens', type: 'event', status: 'upcoming' },
+      { id: 'ds_36', date: '2027-06-23', label: '23/06/2027', title: "Fin des cours l'après-midi", type: 'event', status: 'upcoming' },
+      { id: 'ds_37', date: '2027-06-24', label: '24/06/2027', title: 'Entretiens', type: 'event', status: 'upcoming' },
+      { id: 'ds_38', date: '2027-06-25', label: '25/06/2027', title: 'Conseils de classe du 2nd semestre', type: 'event', status: 'upcoming' },
+      { id: 'ds_39', date: '2027-06-28', endDate: '2027-07-02', label: '28/06 au 02/07/2027', title: 'Stages', subtitle: "À trouver avant les vacances d'avril", type: 'event', status: 'upcoming' }
+    ];
+
+    const SUBJECTS_LIST = ['Maths', 'ESH', 'Français', 'Philo', 'Anglais', 'Espagnol'];
+
+    const SUBJECT_META = {
+      'Maths':    { badge: 'bg-blue-500/15 text-blue-600 dark:text-blue-400',       border: 'border-l-blue-500',    bar: 'bg-blue-500',    emoji: '📐' },
+      'ESH':      { badge: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400', border: 'border-l-indigo-500',  bar: 'bg-indigo-500',  emoji: '📈' },
+      'Anglais':  { badge: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400', border: 'border-l-emerald-500', bar: 'bg-emerald-500', emoji: '🇬🇧' },
+      'Espagnol': { badge: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',    border: 'border-l-amber-500',   bar: 'bg-amber-500',   emoji: '🇪🇸' },
+      'Philo':    { badge: 'bg-purple-500/15 text-purple-600 dark:text-purple-400', border: 'border-l-purple-500',  bar: 'bg-purple-500',  emoji: '🏛️' },
+      'Français': { badge: 'bg-rose-500/15 text-rose-600 dark:text-rose-400',       border: 'border-l-rose-500',    bar: 'bg-rose-500',    emoji: '📚' }
+    };
+
+    // Date de référence : Mercredi 30 décembre 2026
+    function getReferenceNow() {
+      return new Date('2026-12-30T19:00:00');
+    }
+
+    function addDaysISO(isoDate, days) {
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + days);
+      const pad = n => String(n).padStart(2, '0');
+      return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+    }
+
+    // Construction chronologique des colles
+    const ALL_COLLES = [];
+    SCHEDULE_WEEKS.forEach((w, wIdx) => {
+      CYCLES_TEMPLATE[w.cycle].forEach((slot, sIdx) => {
+        const dateStr = addDaysISO(w.monday, slot.dayOffset);
+        ALL_COLLES.push({
+          id: `w${wIdx}_s${sIdx}`,
+          kind: 'colle',
+          weekCode: w.code,
+          weekMonday: w.monday,
+          weekSunday: addDaysISO(w.monday, 6),
+          cycle: w.cycle,
+          parity: w.parity,
+          holidayWarning: w.holidayWarning || null,
+          subject: slot.subject,
+          prof: slot.prof,
+          room: slot.room,
+          date: dateStr,
+          start: slot.start,
+          end: slot.end,
+          startDateTime: new Date(`${dateStr}T${slot.start}:00`),
+          endDateTime: new Date(`${dateStr}T${slot.end}:00`)
+        });
+      });
+    });
+    ALL_COLLES.sort((a, b) => a.startDateTime - b.startDateTime);
+
+    /**
+     * 3. PERSISTANCE LOCALSTORAGE (COLLES & DS)
+     */
+    const STORAGE_KEY_CHECKED = 'ec1a_a1_checked_v4';
+    const STORAGE_KEY_DETAILS = 'ec1a_a1_details_v4';
+    const STORAGE_KEY_DS_CHECKED = 'ec1a_a1_ds_checked_v4';
+    const STORAGE_KEY_DS_DETAILS = 'ec1a_a1_ds_details_v4';
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function initCollesChecked() {
+      const saved = loadJSON(STORAGE_KEY_CHECKED, null);
+      if (saved) return saved;
+      const now = getReferenceNow();
+      const map = {};
+      ALL_COLLES.forEach(c => {
+        if (c.endDateTime < now) map[c.id] = true;
+      });
+      localStorage.setItem(STORAGE_KEY_CHECKED, JSON.stringify(map));
+      return map;
+    }
+
+    function initDSChecked() {
+      const saved = loadJSON(STORAGE_KEY_DS_CHECKED, null);
+      if (saved) return saved;
+      const map = {};
+      DS_ITEMS.forEach(item => {
+        if ((item.type === 'ds' || item.type === 'concours') && item.status === 'past') {
+          map[item.id] = true;
+        }
+      });
+      localStorage.setItem(STORAGE_KEY_DS_CHECKED, JSON.stringify(map));
+      return map;
+    }
+
+    let state = {
+      tab: 'colles',         // 'colles' | 'ds' | 'grades' | 'ios'
+      colleView: 'upcoming', // 'upcoming' | 'past' | 'all'
+      dsView: 'all',         // 'all' | 'past' | 'upcoming'
+      subjectFilter: 'Toutes',
+      searchQuery: '',
+      checked: initCollesChecked(),
+      details: loadJSON(STORAGE_KEY_DETAILS, {}),
+      dsChecked: initDSChecked(),
+      dsDetails: loadJSON(STORAGE_KEY_DS_DETAILS, {}),
+      lastPoppedId: null
+    };
+
+    function persistState() {
+      localStorage.setItem(STORAGE_KEY_CHECKED, JSON.stringify(state.checked));
+      localStorage.setItem(STORAGE_KEY_DETAILS, JSON.stringify(state.details));
+      localStorage.setItem(STORAGE_KEY_DS_CHECKED, JSON.stringify(state.dsChecked));
+      localStorage.setItem(STORAGE_KEY_DS_DETAILS, JSON.stringify(state.dsDetails));
+    }
+
+    /**
+     * 4. CALCULS DES NOTES & MOYENNES SUR 20 (COLLES + DS)
+     */
+    function parseGradeValue(raw) {
+      if (raw === null || raw === undefined || raw === '') return null;
+      const cleaned = String(raw).trim().replace(',', '.');
+      const num = parseFloat(cleaned);
+      if (isNaN(num) || num < 0 || num > 20) return null;
+      return Math.round(num * 100) / 100;
+    }
+
+    function formatGrade(num) {
+      if (num === null || num === undefined || isNaN(num)) return '--';
+      return Number.isInteger(num) ? String(num) : num.toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
+    }
+
+    function getGradeColorClasses(num) {
+      if (num === null || num === undefined || isNaN(num)) {
+        return {
+          pill: 'bg-gray-200/80 dark:bg-white/10 text-gray-600 dark:text-gray-300',
+          text: 'text-gray-500 dark:text-gray-400',
+          dot: 'bg-gray-300'
+        };
+      }
+      if (num >= 14) {
+        return {
+          pill: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25',
+          text: 'text-emerald-600 dark:text-emerald-400',
+          dot: 'bg-emerald-500'
+        };
+      }
+      if (num >= 10) {
+        return {
+          pill: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/25',
+          text: 'text-blue-600 dark:text-blue-400',
+          dot: 'bg-blue-500'
+        };
+      }
+      return {
+        pill: 'bg-orange-500/15 text-orange-700 dark:text-orange-300 border border-orange-500/25',
+        text: 'text-orange-600 dark:text-orange-400',
+        dot: 'bg-orange-500'
+      };
+    }
+
+    function computeStats() {
+      const gradedColles = [];
+      const gradedDS = [];
+      const bySubject = {};
+
+      SUBJECTS_LIST.forEach(s => {
+        bySubject[s] = { colleItems: [], dsItems: [], sum: 0, count: 0, avg: null };
+      });
+
+      ALL_COLLES.forEach(c => {
+        const det = state.details[c.id];
+        const g = det ? parseGradeValue(det.grade) : null;
+        if (g !== null) {
+          const entry = { kind: 'colle', item: c, subject: c.subject, date: c.date, grade: g, topic: det.topic || '' };
+          gradedColles.push(entry);
+          bySubject[c.subject].colleItems.push(entry);
+          bySubject[c.subject].sum += g;
+          bySubject[c.subject].count += 1;
+        }
+      });
+
+      DS_ITEMS.forEach(d => {
+        if (d.type !== 'ds' && d.type !== 'concours') return;
+        const det = state.dsDetails[d.id];
+        const g = det ? parseGradeValue(det.grade) : null;
+        if (g !== null) {
+          const entry = { kind: 'ds', item: d, subject: d.subject || null, date: d.date, grade: g, topic: det.topic || '' };
+          gradedDS.push(entry);
+          if (d.subject && bySubject[d.subject]) {
+            bySubject[d.subject].dsItems.push(entry);
+            bySubject[d.subject].sum += g;
+            bySubject[d.subject].count += 1;
+          }
+        }
+      });
+
+      SUBJECTS_LIST.forEach(s => {
+        if (bySubject[s].count > 0) bySubject[s].avg = bySubject[s].sum / bySubject[s].count;
+      });
+
+      const colleAvg = gradedColles.length ? gradedColles.reduce((a, b) => a + b.grade, 0) / gradedColles.length : null;
+      const dsAvg = gradedDS.length ? gradedDS.reduce((a, b) => a + b.grade, 0) / gradedDS.length : null;
+      const allGraded = [...gradedColles, ...gradedDS].sort((a, b) => a.date.localeCompare(b.date));
+      const combinedAvg = allGraded.length ? allGraded.reduce((a, b) => a + b.grade, 0) / allGraded.length : null;
+
+      return { gradedColles, gradedDS, allGraded, bySubject, colleAvg, dsAvg, combinedAvg };
+    }
+
+    /**
+     * 5. UTILITAIRES DE DATES
+     */
+    function formatFullDate(dateStr) {
+      const d = new Date(`${dateStr}T12:00:00`);
+      const txt = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+      return txt.charAt(0).toUpperCase() + txt.slice(1);
+    }
+
+    function formatShortDate(dateStr) {
+      const d = new Date(`${dateStr}T12:00:00`);
+      const txt = d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+      return txt.charAt(0).toUpperCase() + txt.slice(1);
+    }
+
+    function formatHour(t) {
+      return t.replace(':', 'h');
+    }
+
+    function getCountdownBadge(targetDate, now) {
+      const diff = targetDate - now;
+      if (diff <= 0) return 'En cours';
+      const totalHours = Math.floor(diff / 3600000);
+      const days = Math.floor(totalHours / 24);
+      const hours = totalHours % 24;
+      if (days > 0) return `Dans ${days}j ${hours}h`;
+      return `Dans ${hours}h`;
+    }
+
+    /**
+     * 6. RENDU GLOBAL
+     */
+    function renderAll() {
+      const stats = computeStats();
+      renderHeader(stats);
+      renderGlobalSubjectBar();
+      renderCollesTab(stats);
+      renderDSTab(stats);
+      renderGradesTab(stats);
+    }
+
+    function renderHeader(stats) {
+      const avgColors = getGradeColorClasses(stats.combinedAvg);
+      const avgValEl = document.getElementById('headerAvgValue');
+      const avgDotEl = document.getElementById('headerAvgDot');
+
+      avgValEl.textContent = stats.combinedAvg !== null ? `${formatGrade(stats.combinedAvg)} / 20` : '-- / 20';
+      avgValEl.className = `text-sm font-black ${stats.combinedAvg !== null ? avgColors.text : 'text-gray-800 dark:text-white'}`;
+      avgDotEl.className = `w-2.5 h-2.5 rounded-full ${avgColors.dot}`;
+    }
+
+    function renderGlobalSubjectBar() {
+      const bar = document.getElementById('globalSubjectBar');
+      if (state.tab !== 'colles') {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+
+      const subjects = ['Toutes', ...SUBJECTS_LIST];
+      bar.innerHTML = subjects.map(sub => {
+        const active = state.subjectFilter === sub;
+        const meta = SUBJECT_META[sub];
+        return `
+          <button onclick="setSubjectFilter('${sub}')" class="tap-scale shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1 ${
+            active
+              ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900 shadow-2xs'
+              : 'bg-white/80 dark:bg-ios-darkCard text-gray-600 dark:text-gray-300 border border-black/5 dark:border-white/10'
+          }">
+            ${meta ? `<span>${meta.emoji}</span>` : ''}
+            <span>${sub}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderColleCard(c) {
+      const meta = SUBJECT_META[c.subject];
+      const isChecked = !!state.checked[c.id];
+      const det = state.details[c.id] || {};
+      const gradeNum = parseGradeValue(det.grade);
+      const hasGrade = gradeNum !== null;
+      const gradeColors = getGradeColorClasses(gradeNum);
+      const hasTopic = det.topic && det.topic.trim().length > 0;
+      const popClass = state.lastPoppedId === c.id ? 'check-pop' : '';
+
+      return `
+        <div class="rounded-2xl p-3 bg-ios-bg/85 dark:bg-black/40 border-l-4 ${meta.border} transition-all ${
+          isChecked && !hasGrade ? 'opacity-75' : ''
+        }">
+          <div class="flex items-center gap-3">
+            <button onclick="toggleColleChecked('${c.id}', event)" class="tap-scale shrink-0 w-11 h-11 rounded-2xl flex items-center justify-center border-2 transition-all ${popClass} ${
+              isChecked
+                ? 'bg-emerald-500 border-emerald-500 text-white shadow-xs'
+                : 'bg-white dark:bg-ios-darkCard border-gray-300 dark:border-white/25 text-transparent hover:border-blue-500'
+            }">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </button>
+
+            <div onclick="openDetailModal('colle', '${c.id}')" class="cursor-pointer min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-sm font-black ${isChecked ? 'line-through text-gray-400 dark:text-gray-500' : 'text-gray-900 dark:text-white'}">
+                  ${meta.emoji} ${c.subject}
+                </span>
+                <span class="text-[11px] font-bold text-gray-500 dark:text-gray-400">
+                  • ${formatShortDate(c.date)}
+                </span>
+              </div>
+              <p class="text-xs font-extrabold text-gray-800 dark:text-gray-200 mt-0.5">
+                ${formatHour(c.start)} – ${formatHour(c.end)}
+                <span class="font-medium text-gray-500 dark:text-gray-400"> • ${c.prof}</span>
+              </p>
+              ${hasTopic ? `
+                <p class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 truncate mt-1">
+                  📝 ${det.topic}
+                </p>
+              ` : ''}
+            </div>
+
+            <div class="flex flex-col items-end gap-1.5 shrink-0">
+              <span class="px-2.5 py-0.5 rounded-lg bg-white dark:bg-ios-darkCard font-mono text-[11px] font-black shadow-2xs border border-black/5 dark:border-white/10">
+                ${c.room}
+              </span>
+              <button onclick="openDetailModal('colle', '${c.id}')" class="tap-scale px-2.5 py-1.5 rounded-xl text-xs font-black ${gradeColors.pill}">
+                ${hasGrade ? `${formatGrade(gradeNum)}/20` : '+ Note /20'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCollesTab(stats) {
+      const now = getReferenceNow();
+      const total = ALL_COLLES.length;
+      const doneCount = ALL_COLLES.filter(c => !!state.checked[c.id]).length;
+      const pct = Math.round((doneCount / total) * 100);
+
+      document.getElementById('progressLabel').textContent = `${doneCount} / ${total} validées (${pct}%)`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('gradedCountHeader').textContent = `${stats.gradedColles.length} notée${stats.gradedColles.length > 1 ? 's' : ''}`;
+
+      const hero = document.getElementById('heroNextColle');
+      const searchBox = document.getElementById('collesSearchBox');
+      const q = state.searchQuery.toLowerCase().trim();
+
+      const filtered = ALL_COLLES.filter(c => {
+        if (state.subjectFilter !== 'Toutes' && c.subject !== state.subjectFilter) return false;
+        if (state.colleView === 'upcoming' && c.endDateTime < now) return false;
+        if (state.colleView === 'past' && c.endDateTime >= now) return false;
+        if (state.colleView === 'all' && q) {
+          const det = state.details[c.id] || {};
+          const hay = `${c.subject} ${c.prof} ${c.room} ${c.weekCode} ${c.parity} ${formatFullDate(c.date)} ${det.topic || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      searchBox.classList.toggle('hidden', state.colleView !== 'all');
+      document.getElementById('collesFilteredLabel').textContent = `${filtered.length} colle${filtered.length > 1 ? 's' : ''}`;
+
+      // Hero next colle only in "À venir"
+      if (state.colleView === 'upcoming' && filtered.length > 0) {
+        const next = filtered.find(c => !state.checked[c.id]) || filtered[0];
+        const meta = SUBJECT_META[next.subject];
+        const isChecked = !!state.checked[next.id];
+        const gradeNum = parseGradeValue((state.details[next.id] || {}).grade);
+
+        hero.innerHTML = `
+          <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-5 shadow-sm border border-blue-500/20 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-600 text-white">
+                ⏱️ ${getCountdownBadge(next.startDateTime, now)}
+              </span>
+              <span class="px-2.5 py-1 rounded-xl bg-ios-bg dark:bg-white/10 text-[11px] font-extrabold text-gray-600 dark:text-gray-300">
+                ${next.weekCode} • ${next.parity}
+              </span>
+            </div>
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h2 class="text-2xl font-black">${meta.emoji} ${next.subject}</h2>
+                <p class="text-sm font-extrabold text-gray-800 dark:text-gray-100 mt-0.5">${formatFullDate(next.date)}</p>
+                <p class="text-xs font-semibold text-gray-500 mt-0.5">${formatHour(next.start)} – ${formatHour(next.end)} • ${next.prof}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="block text-[10px] font-extrabold uppercase text-gray-400">Salle</span>
+                <span class="inline-block mt-0.5 px-3 py-1 rounded-2xl bg-ios-bg dark:bg-ios-elevated font-mono text-lg font-black">${next.room}</span>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-gray-100 dark:border-white/10 flex gap-2">
+              <button onclick="toggleColleChecked('${next.id}', event)" class="tap-scale flex-1 py-2.5 rounded-2xl font-extrabold text-xs ${
+                isChecked ? 'bg-emerald-500 text-white' : 'bg-gray-900 dark:bg-white text-white dark:text-gray-900'
+              }">
+                ${isChecked ? '✓ Validée' : '✓ Cocher faite'}
+              </button>
+              <button onclick="openDetailModal('colle', '${next.id}')" class="tap-scale py-2.5 px-3.5 rounded-2xl bg-blue-600/15 text-blue-600 dark:text-blue-400 font-extrabold text-xs">
+                ${gradeNum !== null ? `${formatGrade(gradeNum)}/20` : '+ Note /20'}
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        hero.innerHTML = '';
+      }
+
+      const weeksMap = new Map();
+      filtered.forEach(c => {
+        if (!weeksMap.has(c.weekCode)) {
+          weeksMap.set(c.weekCode, { code: c.weekCode, parity: c.parity, holidayWarning: c.holidayWarning, items: [] });
+        }
+        weeksMap.get(c.weekCode).items.push(c);
+      });
+
+      const container = document.getElementById('collesListContainer');
+      if (weeksMap.size === 0) {
+        container.innerHTML = `<div class="bg-white dark:bg-ios-darkCard rounded-2xl p-6 text-center text-xs font-semibold text-gray-500">Aucune colle trouvée.</div>`;
+        return;
+      }
+
+      container.innerHTML = Array.from(weeksMap.values()).map(group => `
+        <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-4 shadow-2xs border border-black/5 dark:border-white/10 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-black">${group.code}</span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${
+                group.parity === 'SP' ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400' : 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400'
+              }">${group.parity}</span>
+            </div>
+            <span class="text-[11px] font-semibold text-gray-400">${group.items.length} colles</span>
+          </div>
+          ${group.holidayWarning ? `<div class="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-800 dark:text-amber-200 text-[11px] font-bold">⚠️ ${group.holidayWarning}</div>` : ''}
+          <div class="space-y-2.5">${group.items.map(c => renderColleCard(c)).join('')}</div>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * 7. RENDU DE L'ONGLET DS & ÉVÉNEMENTS
+     */
+    function renderDSTab(stats) {
+      const dsColors = getGradeColorClasses(stats.dsAvg);
+      const totalDS = DS_ITEMS.filter(d => d.type === 'ds' || d.type === 'concours').length;
+
+      document.getElementById('dsKpiCard').innerHTML = `
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-gray-400">Moyenne des DS</span>
+          <div class="flex items-baseline gap-1 mt-0.5">
+            <span class="text-3xl font-black ${stats.dsAvg !== null ? dsColors.text : 'text-gray-900 dark:text-white'}">
+              ${stats.dsAvg !== null ? formatGrade(stats.dsAvg) : '--'}
+            </span>
+            <span class="text-sm font-extrabold text-gray-400">/ 20</span>
+          </div>
+        </div>
+        <div class="text-right space-y-1">
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold ${dsColors.pill}">
+            ${stats.gradedDS.length} / ${totalDS} notés
+          </span>
+          <span class="block text-[10px] font-semibold text-gray-400">Touche un DS pour noter</span>
+        </div>
+      `;
+
+      const filtered = DS_ITEMS.filter(item => {
+        if (state.dsView === 'all') return true;
+        if (item.type === 'holiday') return false;
+        if (state.dsView === 'past') return item.status === 'past';
+        if (state.dsView === 'upcoming') return item.status === 'upcoming';
+        return true;
+      });
+
+      const container = document.getElementById('dsListContainer');
+      container.innerHTML = filtered.map(item => {
+        if (item.type === 'holiday') {
+          return `
+            <div class="py-2 px-4 rounded-xl bg-orange-500/15 border border-orange-500/20 text-orange-700 dark:text-orange-300 text-center text-xs font-extrabold tracking-wide uppercase">
+              🏖️ ${item.title}
+            </div>
+          `;
+        }
+
+        if (item.type === 'event') {
+          return `
+            <div class="rounded-2xl p-3.5 bg-indigo-500/10 dark:bg-indigo-500/15 border border-indigo-500/20 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-indigo-600/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-lg shrink-0">📌</div>
+              <div class="min-w-0 flex-1">
+                <span class="text-[11px] font-extrabold text-indigo-600 dark:text-indigo-300">${item.label}</span>
+                <h3 class="text-sm font-black text-gray-900 dark:text-white leading-snug">${item.title}</h3>
+                ${item.subtitle ? `<p class="text-[11px] font-medium text-gray-500 dark:text-gray-400 mt-0.5">${item.subtitle}</p>` : ''}
+              </div>
+              ${item.status === 'past' ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-gray-500 shrink-0">Passé</span>` : ''}
+            </div>
+          `;
+        }
+
+        // DS ou Concours Blanc
+        const isConcours = item.type === 'concours';
+        const isChecked = !!state.dsChecked[item.id];
+        const det = state.dsDetails[item.id] || {};
+        const gradeNum = parseGradeValue(det.grade);
+        const hasGrade = gradeNum !== null;
+        const gradeColors = getGradeColorClasses(gradeNum);
+        const meta = item.subject ? SUBJECT_META[item.subject] : { emoji: '🏆', border: 'border-l-indigo-600' };
+        const popClass = state.lastPoppedId === item.id ? 'check-pop' : '';
+
+        return `
+          <div class="rounded-2xl p-3.5 shadow-2xs border-l-4 ${isConcours ? 'bg-indigo-600/10 dark:bg-indigo-600/20 border-indigo-600' : `bg-white dark:bg-ios-darkCard ${meta.border}`}">
+            <div class="flex items-center gap-3">
+              <button onclick="toggleDSChecked('${item.id}', event)" class="tap-scale shrink-0 w-10 h-10 rounded-xl flex items-center justify-center border-2 transition-all ${popClass} ${
+                isChecked
+                  ? 'bg-emerald-500 border-emerald-500 text-white'
+                  : 'bg-ios-bg dark:bg-black/40 border-gray-300 dark:border-white/25 text-transparent'
+              }">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </button>
+
+              <div onclick="openDetailModal('ds', '${item.id}')" class="cursor-pointer min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[11px] font-extrabold ${isConcours ? 'text-indigo-600 dark:text-indigo-300' : 'text-gray-500 dark:text-gray-400'}">
+                    ${item.label}
+                  </span>
+                  ${item.status === 'past' && !hasGrade ? `<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300">À noter</span>` : ''}
+                </div>
+                <h3 class="text-sm font-black mt-0.5">${meta.emoji} ${item.title}</h3>
+                ${item.subtitle ? `<p class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">${item.subtitle}</p>` : ''}
+                ${det.topic ? `<p class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 truncate mt-0.5">📝 ${det.topic}</p>` : ''}
+              </div>
+
+              <button onclick="openDetailModal('ds', '${item.id}')" class="tap-scale shrink-0 px-3 py-2 rounded-xl text-xs font-black ${gradeColors.pill}">
+                ${hasGrade ? `${formatGrade(gradeNum)}/20` : '+ Note /20'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * 8. RENDU DE L'ONGLET MOYENNES (COLLES + DS)
+     */
+    function renderGradesTab(stats) {
+      const { gradedColles, gradedDS, allGraded, bySubject, colleAvg, dsAvg, combinedAvg } = stats;
+      const combColors = getGradeColorClasses(combinedAvg);
+      const colColors = getGradeColorClasses(colleAvg);
+      const dsColors = getGradeColorClasses(dsAvg);
+
+      document.getElementById('gradesOverviewCard').innerHTML = `
+        <div class="bg-white dark:bg-ios-darkCard rounded-3xl p-5 shadow-2xs border border-black/5 dark:border-white/10 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">Moyenne Combinée</span>
+              <div class="flex items-baseline gap-1.5 mt-0.5">
+                <span class="text-4xl font-black tracking-tight ${combinedAvg !== null ? combColors.text : 'text-gray-900 dark:text-white'}">
+                  ${combinedAvg !== null ? formatGrade(combinedAvg) : '--'}
+                </span>
+                <span class="text-base font-extrabold text-gray-400">/ 20</span>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold ${combColors.pill}">
+              ${allGraded.length} note${allGraded.length > 1 ? 's' : ''}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-gray-100 dark:border-white/10">
+            <div class="bg-ios-bg dark:bg-black/40 rounded-2xl p-3">
+              <span class="block text-[10px] font-extrabold uppercase text-gray-400">Colles (${gradedColles.length})</span>
+              <span class="text-lg font-black ${colleAvg !== null ? colColors.text : ''} mt-0.5 block">
+                ${colleAvg !== null ? `${formatGrade(colleAvg)} / 20` : '-- / 20'}
+              </span>
+            </div>
+            <div class="bg-ios-bg dark:bg-black/40 rounded-2xl p-3">
+              <span class="block text-[10px] font-extrabold uppercase text-gray-400">DS & CB (${gradedDS.length})</span>
+              <span class="text-lg font-black ${dsAvg !== null ? dsColors.text : ''} mt-0.5 block">
+                ${dsAvg !== null ? `${formatGrade(dsAvg)} / 20` : '-- / 20'}
+              </span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('subjectAveragesContainer').innerHTML = SUBJECTS_LIST.map(sub => {
+        const meta = SUBJECT_META[sub];
+        const data = bySubject[sub];
+        const avgColors = getGradeColorClasses(data.avg);
+        const pctBar = data.avg !== null ? Math.min(100, (data.avg / 20) * 100) : 0;
+
+        return `
+          <div class="bg-white dark:bg-ios-darkCard rounded-2xl p-4 shadow-2xs border border-black/5 dark:border-white/10 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">${meta.emoji}</span>
+                <div>
+                  <h3 class="text-sm font-black">${sub}</h3>
+                  <span class="text-[11px] font-semibold text-gray-400">
+                    ${data.colleItems.length} colle${data.colleItems.length > 1 ? 's' : ''} • ${data.dsItems.length} DS
+                  </span>
+                </div>
+              </div>
+              <span class="px-3 py-1 rounded-xl text-sm font-black ${avgColors.pill}">
+                ${data.avg !== null ? `${formatGrade(data.avg)} / 20` : '-- / 20'}
+              </span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-gray-100 dark:bg-white/10 overflow-hidden">
+              <div class="h-full rounded-full ${meta.bar} transition-all duration-300" style="width: ${pctBar}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('gradedHistoryCount').textContent = `${allGraded.length} note${allGraded.length > 1 ? 's' : ''}`;
+      const historyContainer = document.getElementById('gradedHistoryContainer');
+      if (allGraded.length === 0) {
+        historyContainer.innerHTML = `<div class="bg-white dark:bg-ios-darkCard rounded-2xl p-6 text-center text-xs text-gray-400">Aucune note enregistrée pour le moment.</div>`;
+        return;
+      }
+
+      historyContainer.innerHTML = allGraded.slice().reverse().map(entry => {
+        const cCol = getGradeColorClasses(entry.grade);
+        const label = entry.kind === 'colle'
+          ? `${SUBJECT_META[entry.subject].emoji} Colle ${entry.subject}`
+          : `${entry.item.type === 'concours' ? '🏆' : '📄'} ${entry.item.title}`;
+        return `
+          <div onclick="openDetailModal('${entry.kind}', '${entry.item.id}')" class="tap-scale cursor-pointer bg-white dark:bg-ios-darkCard rounded-2xl p-3.5 shadow-2xs border border-black/5 dark:border-white/10 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-black truncate">${label}</span>
+              </div>
+              <p class="text-[11px] text-gray-400 truncate mt-0.5">${formatShortDate(entry.date)}${entry.topic ? ` • ${entry.topic}` : ''}</p>
+            </div>
+            <span class="shrink-0 px-3 py-1.5 rounded-xl text-sm font-black ${cCol.pill}">
+              ${formatGrade(entry.grade)} / 20
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * 9. INTERACTIONS & NAVIGATION
+     */
+    function switchTab(tab) {
+      state.tab = tab;
+      ['colles', 'ds', 'grades', 'ios'].forEach(t => {
+        document.getElementById(`tab-view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          btn.classList.remove('text-gray-400', 'dark:text-gray-500');
+          btn.classList.add('text-blue-600', 'dark:text-blue-400');
+        } else {
+          btn.classList.add('text-gray-400', 'dark:text-gray-500');
+          btn.classList.remove('text-blue-600', 'dark:text-blue-400');
+        }
+      });
+
+      document.getElementById('collesSubFilterBar').classList.toggle('hidden', tab !== 'colles');
+      document.getElementById('dsSubFilterBar').classList.toggle('hidden', tab !== 'ds');
+
+      const titles = {
+        colles: 'Mes Colles',
+        ds: 'Calendrier DS',
+        grades: 'Moyennes / 20',
+        ios: 'iOS & Export'
+      };
+      document.getElementById('headerTitle').textContent = titles[tab];
+      renderGlobalSubjectBar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setColleView(v) {
+      state.colleView = v;
+      ['upcoming', 'past', 'all'].forEach(k => {
+        const btn = document.getElementById(`cv-${k}`);
+        btn.className = k === v
+          ? 'tap-scale py-1.5 rounded-lg text-[11px] font-extrabold bg-white dark:bg-ios-elevated text-gray-900 dark:text-white shadow-2xs'
+          : 'tap-scale py-1.5 rounded-lg text-[11px] font-bold text-gray-500 dark:text-gray-400';
+      });
+      renderCollesTab(computeStats());
+    }
+
+    function setDSView(v) {
+      state.dsView = v;
+      ['all', 'past', 'upcoming'].forEach(k => {
+        const btn = document.getElementById(`dv-${k}`);
+        btn.className = k === v
+          ? 'tap-scale py-1.5 rounded-lg text-[11px] font-extrabold bg-white dark:bg-ios-elevated text-gray-900 dark:text-white shadow-2xs'
+          : 'tap-scale py-1.5 rounded-lg text-[11px] font-bold text-gray-500 dark:text-gray-400';
+      });
+      renderDSTab(computeStats());
+    }
+
+    function setSubjectFilter(sub) {
+      state.subjectFilter = sub;
+      renderAll();
+    }
+
+    function handleSearch(val) {
+      state.searchQuery = val;
+      renderCollesTab(computeStats());
+    }
+
+    function toggleColleChecked(id, event) {
+      if (event) event.stopPropagation();
+      state.checked[id] = !state.checked[id];
+      state.lastPoppedId = id;
+      persistState();
+      renderAll();
+      setTimeout(() => { state.lastPoppedId = null; }, 280);
+    }
+
+    function toggleDSChecked(id, event) {
+      if (event) event.stopPropagation();
+      state.dsChecked[id] = !state.dsChecked[id];
+      state.lastPoppedId = id;
+      persistState();
+      renderAll();
+      setTimeout(() => { state.lastPoppedId = null; }, 280);
+    }
+
+    function checkAllPast() {
+      const now = getReferenceNow();
+      ALL_COLLES.forEach(c => { if (c.endDateTime < now) state.checked[c.id] = true; });
+      persistState();
+      renderAll();
+      showToast('✓ Colles passées cochées');
+    }
+
+    function askResetAll() {
+      const m = document.getElementById('resetModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const m = document.getElementById('resetModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function resetChecked(mode) {
+      const now = getReferenceNow();
+      const next = {};
+      if (mode === 'default') ALL_COLLES.forEach(c => { if (c.endDateTime < now) next[c.id] = true; });
+      state.checked = next;
+      persistState();
+      closeResetModal();
+      renderAll();
+      showToast('Cases mises à jour');
+    }
+
+    /**
+     * 10. MODALE NOTE /20 (COLLE OU DS)
+     */
+    function openDetailModal(kind, id) {
+      const isColle = kind === 'colle';
+      const item = isColle ? ALL_COLLES.find(c => c.id === id) : DS_ITEMS.find(d => d.id === id);
+      if (!item) return;
+
+      const det = (isColle ? state.details[id] : state.dsDetails[id]) || { topic: '', grade: '' };
+      const currentGrade = parseGradeValue(det.grade);
+      const title = isColle ? item.subject : item.title;
+      const meta = item.subject ? SUBJECT_META[item.subject] : { badge: 'bg-indigo-500/15 text-indigo-600', emoji: '🏆' };
+      const infoLine = isColle
+        ? `📅 <strong>${formatFullDate(item.date)}</strong> • ⏰ ${formatHour(item.start)}–${formatHour(item.end)}<br/>👨‍🏫 ${item.prof} • Salle ${item.room}`
+        : `📅 <strong>${item.label}</strong>${item.subtitle ? `<br/>ℹ️ ${item.subtitle}` : ''}`;
+
+      document.getElementById('detailModalBody').innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl ${meta.badge} flex items-center justify-center text-2xl">${meta.emoji}</div>
+            <div>
+              <span class="text-xs font-extrabold text-gray-400">${isColle ? 'Colle • ' + item.weekCode : 'DS / Évaluation'}</span>
+              <h3 class="text-lg font-black leading-tight">${title}</h3>
+            </div>
+          </div>
+          <button onclick="closeDetailModal()" class="w-9 h-9 rounded-full bg-gray-100 dark:bg-white/10 flex items-center justify-center text-gray-500 font-bold">✕</button>
+        </div>
+
+        <div class="bg-ios-bg dark:bg-black/40 rounded-2xl p-3 text-xs font-semibold leading-relaxed">${infoLine}</div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="modalGradeInput" class="text-xs font-extrabold">Note obtenue (/20)</label>
+            ${currentGrade !== null ? `<button onclick="document.getElementById('modalGradeInput').value=''" class="text-[11px] font-bold text-rose-500">Effacer</button>` : ''}
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="modalGradeInput" type="text" inputmode="decimal" value="${currentGrade !== null ? String(currentGrade).replace('.', ',') : ''}" placeholder="Ex: 14,5" class="w-full rounded-2xl bg-ios-bg dark:bg-black/40 border-2 border-blue-500/30 focus:border-blue-600 focus:outline-none px-4 py-3 text-xl font-black text-center" />
+            <span class="text-lg font-black text-gray-400">/ 20</span>
+          </div>
+          <p id="gradeErrorMsg" class="hidden text-[11px] font-bold text-rose-500">Entre une note valide entre 0 et 20.</p>
+        </div>
+
+        <div>
+          <label for="modalTopicInput" class="block text-xs font-extrabold mb-1">Sujet / Commentaire</label>
+          <input id="modalTopicInput" type="text" value="${(det.topic || '').replace(/"/g, '&quot;')}" placeholder="Ex: Chapitre, remarques du prof..." class="w-full rounded-2xl bg-ios-bg dark:bg-black/40 border border-gray-200 dark:border-white/10 px-3.5 py-2.5 text-xs font-semibold" />
+        </div>
+
+        <button onclick="saveDetail('${kind}', '${id}')" class="tap-scale w-full py-3.5 rounded-2xl bg-blue-600 text-white font-extrabold text-xs shadow-xs">
+          Enregistrer
+        </button>
+      `;
+
+      const m = document.getElementById('detailModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeDetailModal() {
+      const m = document.getElementById('detailModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function saveDetail(kind, id) {
+      const rawGrade = document.getElementById('modalGradeInput').value.trim();
+      const topic = document.getElementById('modalTopicInput').value.trim();
+      const errEl = document.getElementById('gradeErrorMsg');
+
+      let parsedGrade = null;
+      if (rawGrade !== '') {
+        parsedGrade = parseGradeValue(rawGrade);
+        if (parsedGrade === null) {
+          errEl.classList.remove('hidden');
+          return;
+        }
+      }
+      errEl.classList.add('hidden');
+
+      if (kind === 'colle') {
+        if (parsedGrade !== null || topic !== '') {
+          state.details[id] = { grade: parsedGrade, topic };
+          if (parsedGrade !== null) state.checked[id] = true;
+        } else {
+          delete state.details[id];
+        }
+      } else {
+        if (parsedGrade !== null || topic !== '') {
+          state.dsDetails[id] = { grade: parsedGrade, topic };
+          if (parsedGrade !== null) state.dsChecked[id] = true;
+        } else {
+          delete state.dsDetails[id];
+        }
+      }
+
+      persistState();
+      closeDetailModal();
+      renderAll();
+      showToast(parsedGrade !== null ? `✓ Note ${formatGrade(parsedGrade)}/20 enregistrée` : 'Enregistré ✓');
+    }
+
+    /**
+     * 11. EXPORTS (.ICS, .HTML, .JSON)
+     */
+    function toICSDate(d) {
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+    }
+
+    function triggerDownload(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click();
+      document.body.removeChild(a); URL.revokeObjectURL(url);
+    }
+
+    function exportICS(mode) {
+      const now = getReferenceNow();
+      const events = [];
+
+      ALL_COLLES.filter(c => mode === 'all' || c.endDateTime >= now).forEach(c => {
+        events.push([
+          'BEGIN:VEVENT',
+          `UID:colle-${c.id}@ec1a`,
+          `DTSTAMP:${toICSDate(new Date())}`,
+          `DTSTART;TZID=Europe/Paris:${toICSDate(c.startDateTime)}`,
+          `DTEND;TZID=Europe/Paris:${toICSDate(c.endDateTime)}`,
+          `SUMMARY:Colle ${c.subject} (${c.prof}) - Salle ${c.room}`,
+          `LOCATION:Salle ${c.room}`,
+          'BEGIN:VALARM', 'TRIGGER:-PT24H', 'ACTION:DISPLAY', `DESCRIPTION:Demain : Colle de ${c.subject}`, 'END:VALARM',
+          'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', `DESCRIPTION:Dans 1h : Colle de ${c.subject} (${c.room})`, 'END:VALARM',
+          'END:VEVENT'
+        ].join('\r\n'));
+      });
+
+      DS_ITEMS.filter(d => (d.type === 'ds' || d.type === 'concours') && (mode === 'all' || d.status === 'upcoming')).forEach(d => {
+        const dtStart = new Date(`${d.date}T08:00:00`);
+        const dtEnd = new Date(`${d.endDate || d.date}T12:00:00`);
+        events.push([
+          'BEGIN:VEVENT',
+          `UID:ds-${d.id}@ec1a`,
+          `DTSTAMP:${toICSDate(new Date())}`,
+          `DTSTART;TZID=Europe/Paris:${toICSDate(dtStart)}`,
+          `DTEND;TZID=Europe/Paris:${toICSDate(dtEnd)}`,
+          `SUMMARY:${d.title}`,
+          'BEGIN:VALARM', 'TRIGGER:-PT24H', 'ACTION:DISPLAY', `DESCRIPTION:Demain : ${d.title}`, 'END:VALARM',
+          'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', `DESCRIPTION:Dans 1h : ${d.title}`, 'END:VALARM',
+          'END:VEVENT'
+        ].join('\r\n'));
+      });
+
+      const ics = [
+        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mes Colles & DS EC1A//FR',
+        'X-WR-CALNAME:Colles & DS EC1A', 'X-WR-TIMEZONE:Europe/Paris',
+        events.join('\r\n'), 'END:VCALENDAR'
+      ].join('\r\n');
+
+      triggerDownload(ics, mode === 'all' ? 'Colles_DS_Annee_EC1A.ics' : 'Colles_DS_A_Venir_EC1A.ics', 'text/calendar;charset=utf-8');
+      showToast(`📅 ${events.length} événements exportés (.ics) !`);
+    }
+
+    function downloadStandaloneHTML() {
+      triggerDownload('<!DOCTYPE html>\n' + document.documentElement.outerHTML, 'Mes_Colles_DS_EC1A.html', 'text/html;charset=utf-8');
+      showToast('Appli téléchargée : Mes_Colles_DS_EC1A.html');
+    }
+
+    function exportProgressJSON() {
+      triggerDownload(JSON.stringify({
+        checked: state.checked,
+        details: state.details,
+        dsChecked: state.dsChecked,
+        dsDetails: state.dsDetails
+      }, null, 2), 'Sauvegarde_Colles_DS_A1.json', 'application/json');
+      showToast('Sauvegarde exportée (.json)');
+    }
+
+    function importProgressJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const p = JSON.parse(e.target.result);
+          if (p.checked) state.checked = p.checked;
+          if (p.details) state.details = p.details;
+          if (p.dsChecked) state.dsChecked = p.dsChecked;
+          if (p.dsDetails) state.dsDetails = p.dsDetails;
+          persistState();
+          renderAll();
+          showToast('✓ Données restaurées !');
+        } catch (err) {
+          showToast('Fichier JSON invalide.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 2600);
+    }
+
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>
